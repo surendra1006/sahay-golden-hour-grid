@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sahay Golden-Hour Grid — Road Safety Hackathon 2027 PoC</title>
+<style>
+:root{--bg:#0a0f1a;--panel:#121a2b;--panel2:#182238;--line:#263453;--text:#eef3ff;--muted:#9fb0d0;--red:#ff4d5e;--amber:#ffb020;--green:#2ee59d;--blue:#4da3ff;--cyan:#35d3e6}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#1d2f57 0,var(--bg) 55%);color:var(--text)}
+header{padding:22px 28px 8px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between}
+h1{margin:0;font-size:30px;letter-spacing:.3px}h1 .accent{color:var(--amber)}
+.tagline{color:var(--muted);margin-top:4px;font-size:16px}
+.badge{display:inline-block;padding:4px 10px;border:1px solid var(--amber);color:var(--amber);border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.6px}
+.badge.red{border-color:var(--red);color:var(--red)}
+main{padding:14px 28px 40px;max-width:1280px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:18px}
+.span8{grid-column:span 8}.span4{grid-column:span 4}.span6{grid-column:span 6}.span12{grid-column:span 12}
+@media(max-width:900px){.span8,.span4,.span6{grid-column:span 12}header,main{padding-left:16px;padding-right:16px}}
+h2{margin:0 0 10px;font-size:18px}h3{margin:0 0 6px;font-size:15px}
+.muted{color:var(--muted);font-size:14px;line-height:1.5}
+button{background:#22335c;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 16px;font-size:15px;cursor:pointer;font-weight:600}
+button:hover{border-color:var(--blue)}button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--red);border-color:var(--red);color:#fff;font-size:17px;padding:13px 22px}
+button.go{background:#0d5c3f;border-color:var(--green)}
+select{background:#0d1526;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font-size:15px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.clock{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.clock .big{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums}
+.clock .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+.bar{height:12px;background:#0d1526;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-top:8px}
+.bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--amber),var(--red));transition:width .4s}
+.status{font-size:17px;font-weight:700}.status.alert{color:var(--red)}.status.ok{color:var(--green)}.status.warn{color:var(--amber)}
+.dispatch{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+@media(max-width:700px){.dispatch{grid-template-columns:1fr}}
+.unit{border:1px solid var(--line);border-radius:12px;padding:14px;background:#0d1526;transition:border-color .3s,box-shadow .3s}
+.unit.active{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+.unit .icon{font-size:26px}.unit .state{font-weight:700;margin-top:6px}
+.timeline{list-style:none;margin:10px 0 0;padding:0}
+.timeline li{padding:8px 0 8px 26px;position:relative;border-left:2px solid var(--line);margin-left:8px;color:var(--muted)}
+.timeline li::before{content:"";position:absolute;left:-7px;top:13px;width:12px;height:12px;border-radius:50%;background:#33456e}
+.timeline li.done{color:var(--text)}.timeline li.done::before{background:var(--green)}
+.timeline li.now{color:var(--amber);font-weight:700}.timeline li.now::before{background:var(--amber)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+tr.best td{background:rgba(46,229,157,.09)}tr.best td:first-child{border-left:4px solid var(--green)}
+.score{font-weight:800;font-size:17px}.mini{height:7px;background:#0d1526;border-radius:99px;overflow:hidden;min-width:70px}
+.mini>div{height:100%;background:var(--blue)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs button[aria-selected="true"]{background:var(--blue);color:#04101f;border-color:var(--blue)}
+.phone{max-width:340px;margin:0 auto;border:2px solid var(--line);border-radius:28px;padding:18px;background:#05080f;text-align:center}
+.phone .sos{font-size:40px}.phone .count{font-size:64px;font-weight:800;color:var(--red);font-variant-numeric:tabular-nums}
+.sms{background:#0d1526;border:1px dashed var(--cyan);border-radius:12px;padding:14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:#0d1526;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.kpi .v{font-size:28px;font-weight:800}.kpi .l{color:var(--muted);font-size:12px;margin-top:2px}
+.hbar{display:grid;grid-template-columns:150px 1fr 64px;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+.hbar .track{height:16px;background:#0d1526;border-radius:6px;overflow:hidden}
+.hbar .fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.hbar .fill.hot{background:linear-gradient(90deg,var(--amber),var(--red))}
+footer{color:var(--muted);font-size:13px;line-height:1.6;padding:0 28px 30px;max-width:1280px;margin:0 auto}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🚑 Sahay <span class="accent">Golden-Hour Grid</span></h1>
+    <div class="tagline">From crash to care in minutes, not confusion.</div>
+    <div class="muted">Theme 3: Emergency Care that Saves Crash Victims · IIT Madras CoERS Road Safety Innovation Challenge &amp; Hackathon 2027</div>
+  </div>
+  <div><span class="badge">SIMULATED DEMO DATA</span> <span class="badge red">PROOF OF CONCEPT</span></div>
+</header>
+
+<main>
+<div class="grid">
+
+  <!-- Simulation -->
+  <section class="card span8" aria-label="Live simulation">
+    <h2>Live simulation — rural highway at night</h2>
+    <p class="muted">Scenario (simulated): <strong>NH-16, km 214, 9:42 PM</strong>. A phone detects a severe crash impact. If the victim cannot cancel within 15 seconds, Sahay dispatches three ways at once: nearest trained first responder, ambulance, and a hospital pre-alert matched by capability — not just distance.</p>
+    <div class="controls">
+      <button class="primary" id="runBtn">▶ Run demo</button>
+      <button id="triggerBtn">Trigger crash manually</button>
+      <button id="cancelBtn" disabled>✋ I’m OK — cancel (false alarm)</button>
+      <button id="resetBtn">↺ Reset</button>
+      <label class="muted">Severity
+        <select id="severity">
+          <option value="critical" selected>Critical (high-speed impact)</option>
+          <option value="serious">Serious</option>
+          <option value="moderate">Moderate</option>
+        </select>
+      </label>
+    </div>
+    <div class="clock">
+      <div><div class="lbl">Golden-hour clock</div><div class="big" id="clock">00:00</div></div>
+      <div><div class="lbl">Status</div><div class="status" id="status">Ready. Press “Run demo”.</div>
+      <div class="muted" id="substatus">Targets (not claimed results): alert &lt;60s · responder notified &lt;2 min · hospital pre-alerted before arrival.</div></div>
+    </div>
+    <div class="bar" aria-label="Golden hour progress"><div id="goldBar"></div></div>
+    <div class="muted" style="margin-top:6px">Golden hour = first 60 minutes after the crash. Demo clock is accelerated.</div>
+
+    <div class="dispatch">
+      <div class="unit" id="unitResponder"><div class="icon">🦺</div><h3>First responder</h3><div class="muted" id="responderInfo">Nearest trained responder — waiting</div><div class="state" id="responderState">Standby</div></div>
+      <div class="unit" id="unitAmbulance"><div class="icon">🚑</div><h3>Ambulance</h3><div class="muted" id="ambulanceInfo">Nearest available ambulance — waiting</div><div class="state" id="ambulanceState">Standby</div></div>
+      <div class="unit" id="unitHospital"><div class="icon">🏥</div><h3>Hospital pre-alert</h3><div class="muted" id="hospitalInfo">Best capability match — waiting</div><div class="state" id="hospitalState">Standby</div></div>
+    </div>
+
+    <h3 style="margin-top:18px">Incident timeline</h3>
+    <ul class="timeline" id="timeline"></ul>
+  </section>
+
+  <!-- Role views -->
+  <section class="card span4" aria-label="Role views">
+    <h2>Role views</h2>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-role="victim" aria-selected="true">📱 Victim phone</button>
+      <button role="tab" data-role="responder" aria-selected="false">🦺 Responder</button>
+      <button role="tab" data-role="hospital" aria-selected="false">🏥 Hospital</button>
+      <button role="tab" data-role="authority" aria-selected="false">🛰️ Authority</button>
+    </div>
+    <div id="rolePanel"></div>
+  </section>
+
+  <!-- Hospital matching -->
+  <section class="card span8" aria-label="Hospital matching">
+    <h2>Hospital matching — capability, not just distance</h2>
+    <p class="muted">Score = <strong>ETA 40%</strong> + <strong>trauma capability 30%</strong> + <strong>ICU / blood readiness 20%</strong> + <strong>current load 10%</strong> (lower load scores higher). All facilities below are fictional sample data.</p>
+    <div style="overflow-x:auto">
+    <table id="hospTable">
+      <thead><tr><th>Facility (fictional)</th><th>ETA</th><th>ETA score ×40%</th><th>Trauma ×30%</th><th>ICU/blood ×20%</th><th>Load ×10%</th><th>Total</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+    <p id="matchExplain" class="muted"></p>
+  </section>
+
+  <!-- Offline SMS -->
+  <section class="card span4" aria-label="Offline SMS fallback">
+    <h2>Offline-first SMS fallback</h2>
+    <p class="muted">No data network? The alert still leaves the phone as a plain SMS with coordinates and the highway km-marker, so a human dispatcher can act on it.</p>
+    <div class="sms" id="smsBox">SAHAY ALERT (simulated)
+Crash detected 21:42, NH-16 km 214
+GPS: 16.5062, 80.6480 (sample)
+Severity: CRITICAL, no cancel in 15s
+Responder R-01 + Ambulance A-07 sent
+Hospital: District Trauma Centre L-II pre-alerted
+Reply HELP for callback</div>
+    <p class="muted">Coordinates above are sample values for the demo scenario only.</p>
+  </section>
+
+  <!-- Corridor analytics -->
+  <section class="card span12" aria-label="Corridor analytics">
+    <h2>Authority dashboard — corridor response-gap analytics <span class="badge">SAMPLE DATA</span></h2>
+    <p class="muted">Simulated sample of 12 incidents on one highway corridor. The point is the method: measure where the golden hour is lost, then place responders and ambulances where the gaps are.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="v" id="kpiIncidents">12</div><div class="l">sample incidents</div></div>
+      <div class="kpi"><div class="v" id="kpiMedian">—</div><div class="l">median crash → hospital (min)</div></div>
+      <div class="kpi"><div class="v" id="kpiGolden">—</div><div class="l">reached care ≤60 min</div></div>
+      <div class="kpi"><div class="v" id="kpiGap">km 205–225</div><div class="l">worst gap hotspot</div></div>
+    </div>
+    <h3 style="margin-top:16px">Median minutes to definitive care, by corridor stretch (simulated)</h3>
+    <div id="gapBars"></div>
+    <h3 style="margin-top:16px">Where the hour goes — median stage times (simulated)</h3>
+    <div id="stageBars"></div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <strong>Honesty note:</strong> this is a proof of concept. Every incident, facility, responder and time on this page is simulated sample data; no real-world results are claimed. Targets: alert &lt;60 seconds, responder notified &lt;2 minutes, hospital pre-alerted before arrival, and measuring the % of victims reaching definitive care within 60 minutes.<br>
+  <strong>Why it matters (cited):</strong> organizer figures put crash severity at 36.3 deaths per 100 accidents in 2024, up from 21.6 in 2005. MoRTH 2024 recorded 4,87,707 accidents and 1,77,175 deaths. A highway survey (J Family Med Prim Care, 2024) found ambulances taking 25–35 minutes to reach core-highway scenes, with total emergency access around 60+ minutes — the whole golden hour, spent waiting.<br>
+  Team: Prabhakar Edara · Pradeep Shivaji Salunke · Surendra Reddy Alavala · Rutuja Umrao Jagtap. AI assistance was used to build this proof of concept; see README for disclosure.
+</footer>
+
+<script>
+"use strict";
+/* ---------- Sample data (simulated, fictional facilities) ---------- */
+var HOSPITALS = [
+  {name:"Primary Stabilisation Unit", level:"Level IV", km:4.2, eta:7,  trauma:30, icu:20, loadScore:85, loadLabel:"Low load"},
+  {name:"Rural Community Hospital",   level:"Level IV", km:6.1, eta:10, trauma:45, icu:35, loadScore:60, loadLabel:"Medium load"},
+  {name:"City Multispeciality",       level:"Level III",km:8.5, eta:12, trauma:65, icu:60, loadScore:45, loadLabel:"High load"},
+  {name:"District Trauma Centre",     level:"Level II", km:11.8,eta:16, trauma:95, icu:90, loadScore:70, loadLabel:"Medium load"}
+];
+function etaScore(eta){ return Math.max(0, Math.min(100, 100 - (eta - 5) * 4)); }
+function hospitalScore(h){
+  var parts = {eta: etaScore(h.eta)*0.40, trauma: h.trauma*0.30, icu: h.icu*0.20, load: h.loadScore*0.10};
+  parts.total = parts.eta + parts.trauma + parts.icu + parts.load;
+  return parts;
+}
+function rankedHospitals(){
+  return HOSPITALS.map(function(h){ var s = hospitalScore(h); return {h:h, s:s}; })
+                  .sort(function(a,b){ return b.s.total - a.s.total; });
+}
+
+/* Simulated corridor sample: minutes crash -> definitive care, by stretch */
+var SAMPLE = [
+  {stretch:"km 180–195", mins:44},{stretch:"km 180–195", mins:52},
+  {stretch:"km 195–205", mins:58},{stretch:"km 195–205", mins:63},{stretch:"km 195–205", mins:49},
+  {stretch:"km 205–225", mins:78},{stretch:"km 205–225", mins:84},{stretch:"km 205–225", mins:71},{stretch:"km 205–225", mins:90},
+  {stretch:"km 225–240", mins:55},{stretch:"km 225–240", mins:47},{stretch:"km 225–240", mins:61}
+];
+function median(a){ var s=a.slice().sort(function(x,y){return x-y;}); var m=Math.floor(s.length/2);
+  return s.length%2 ? s[m] : (s[m-1]+s[m])/2; }
+
+/* ---------- Render: hospital table ---------- */
+function barCell(v){ return '<div class="mini"><div style="width:'+Math.round(v)+'%"></div></div>'+v.toFixed(1); }
+function renderHospitals(){
+  var ranked = rankedHospitals();
+  var tbody = document.querySelector("#hospTable tbody");
+  tbody.innerHTML = ranked.map(function(r, i){
+    return '<tr class="'+(i===0?"best":"")+'"><td><strong>'+r.h.name+'</strong> — '+r.h.level+
+      '<br><span class="muted">'+r.h.km+' km · '+r.h.loadLabel+(i===0?' · ✅ best match':'')+'</span></td>'+
+      '<td>'+r.h.eta+' min</td><td>'+barCell(r.s.eta)+'</td><td>'+barCell(r.s.trauma)+'</td>'+
+      '<td>'+barCell(r.s.icu)+'</td><td>'+barCell(r.s.load)+'</td>'+
+      '<td class="score">'+r.s.total.toFixed(1)+'</td></tr>';
+  }).join("");
+  var nearest = HOSPITALS.slice().sort(function(a,b){return a.eta-b.eta;})[0];
+  var best = ranked[0];
+  document.getElementById("matchExplain").innerHTML =
+    "Why not the nearest? <strong>"+nearest.name+"</strong> is only "+nearest.eta+" min away, but with trauma capability "+
+    nearest.trauma+"/100 and ICU/blood readiness "+nearest.icu+"/100 it scores "+hospitalScore(nearest).total.toFixed(1)+
+    ". <strong>"+best.h.name+" ("+best.h.level+")</strong> is "+best.h.eta+" min away yet scores "+best.s.total.toFixed(1)+
+    " — for a critical victim, arriving 9 minutes later at a centre that can actually operate, transfuse and ventilate beats arriving sooner at one that must refer onward. That referral hop is where golden hours die.";
+  return best;
+}
+var BEST = renderHospitals();
+
+/* ---------- Render: analytics ---------- */
+function renderAnalytics(){
+  var all = SAMPLE.map(function(s){return s.mins;});
+  document.getElementById("kpiMedian").textContent = median(all).toFixed(0);
+  var within = all.filter(function(m){return m<=60;}).length;
+  document.getElementById("kpiGolden").textContent = within + "/" + all.length + " (" + Math.round(within/all.length*100) + "%)";
+  var stretches = {};
+  SAMPLE.forEach(function(s){ (stretches[s.stretch] = stretches[s.stretch] || []).push(s.mins); });
+  document.getElementById("gapBars").innerHTML = Object.keys(stretches).map(function(k){
+    var med = median(stretches[k]);
+    return '<div class="hbar"><span>'+k+'</span><div class="track"><div class="fill'+(med>60?" hot":"")+
+      '" style="width:'+Math.min(100,med)+'%" ></div></div><span>'+med.toFixed(0)+' min</span></div>';
+  }).join("") + '<p class="muted">Red = median beyond the 60-minute golden hour. km 205–225 is the gap hotspot: that is where a responder post or ambulance staging point earns its keep.</p>';
+  var stages = [["Crash → alert", 9], ["Alert → responder on scene", 14], ["Scene care + loading", 11],
+                ["Transport to hospital", 24], ["Hospital door → definitive care", 13]];
+  document.getElementById("stageBars").innerHTML = stages.map(function(s){
+    return '<div class="hbar"><span>'+s[0]+'</span><div class="track"><div class="fill" style="width:'+(s[1]*3)+'%"></div></div><span>'+s[1]+' min</span></div>';
+  }).join("");
+}
+renderAnalytics();
+
+/* ---------- Role views ---------- */
+var role = "victim";
+var sim = {phase:"idle", elapsedMin:0, countdown:15};
+function roleHTML(){
+  if(role==="victim"){
+    var inner;
+    if(sim.phase==="countdown"){
+      inner = '<div class="sos">⚠️</div><h3>Crash detected</h3><p class="muted">Help will be sent automatically in</p>'+
+        '<div class="count" id="phoneCount">'+sim.countdown+'</div>'+
+        '<p class="muted">Tap “I’m OK” on the left if this is a false alarm.</p>';
+    } else if(sim.phase==="dispatched" || sim.phase==="done"){
+      inner = '<div class="sos">✅</div><h3>Help is on the way</h3><p class="muted">First responder R-01 · Ambulance A-07<br>Hospital pre-alerted: '+BEST.h.name+'</p>'+
+        '<p class="muted">Stay still if you can. Your location (NH-16 km 214) has been shared.</p>';
+    } else if(sim.phase==="cancelled"){
+      inner = '<div class="sos">👍</div><h3>Alert cancelled</h3><p class="muted">Glad you are OK. No dispatch was made. The false alarm is logged to tune detection.</p>';
+    } else {
+      inner = '<div class="sos">🛡️</div><h3>Sahay is watching</h3><p class="muted">Crash detection armed (simulated sensor).<br>NH-16 · 9:42 PM · battery 78%</p>'+
+        '<p class="muted">If a severe impact is detected and you cannot respond in 15 seconds, help is dispatched automatically.</p>';
+    }
+    return '<div class="phone">'+inner+'</div>';
+  }
+  if(role==="responder"){
+    var active = (sim.phase==="dispatched"||sim.phase==="done");
+    return '<h3>🦺 Responder R-01 — trained volunteer, 1.8 km away</h3>'+
+      (active
+        ? '<p class="status ok">🚨 Dispatch received — NH-16 km 214</p><p class="muted">Severity: '+severityLabel()+' · ETA 4 min<br>Tasks: scene safety, bleeding control, airway, report victim count.<br>Ambulance A-07 is 10 min behind you. Hospital pre-alerted.</p>'
+        : '<p class="muted">On call for corridor km 200–230. No active dispatch. Run the demo to receive one.</p>');
+  }
+  if(role==="hospital"){
+    var active2 = (sim.phase==="dispatched"||sim.phase==="done");
+    return '<h3>🏥 '+BEST.h.name+' — '+BEST.h.level+' (fictional)</h3>'+
+      (active2
+        ? '<p class="status warn">⏰ Pre-alert: critical RTC inbound, ETA ~'+BEST.h.eta+' min after pickup</p><p class="muted">Prepare: trauma bay, O-negative blood, CT slot, ICU bed hold.<br>Why you: match score '+BEST.s.total.toFixed(1)+' — highest capability-weighted score, not merely nearest.</p>'
+        : '<p class="muted">Readiness feed (simulated): trauma bay free · blood bank stocked · ICU 3 beds · current load medium. No pre-alert yet.</p>');
+  }
+  return '<h3>🛰️ Authority — corridor control</h3>'+
+    '<p class="muted">Golden-hour clock: <strong>'+fmtClock(sim.elapsedMin)+'</strong> · phase: <strong>'+sim.phase+'</strong><br>'+
+    'Incident: NH-16 km 214, 9:42 PM (simulated)<br>'+
+    'Gap hotspot: km 205–225 (median 81 min to care in sample)<br>'+
+    'Watch: % reaching definitive care ≤60 min, responder coverage at night, false-alarm rate.</p>';
+}
+function renderRole(){ document.getElementById("rolePanel").innerHTML = roleHTML(); }
+document.querySelectorAll(".tabs button").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    role = btn.getAttribute("data-role");
+    document.querySelectorAll(".tabs button").forEach(function(b){ b.setAttribute("aria-selected", b===btn ? "true":"false"); });
+    renderRole();
+  });
+});
+
+/* ---------- Simulation engine ---------- */
+var timers = [];
+function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+function severityLabel(){
+  var v = document.getElementById("severity").value;
+  return v.charAt(0).toUpperCase() + v.slice(1);
+}
+function fmtClock(mins){
+  var m = Math.floor(mins), s = Math.floor((mins - m) * 60);
+  return (m<10?"0":"")+m + ":" + (s<10?"0":"")+s;
+}
+function setStatus(text, cls, sub){
+  var el = document.getElementById("status");
+  el.textContent = text; el.className = "status " + (cls||"");
+  if(sub) document.getElementById("substatus").textContent = sub;
+}
+function setClock(mins){
+  sim.elapsedMin = mins;
+  document.getElementById("clock").textContent = fmtClock(mins);
+  document.getElementById("goldBar").style.width = Math.min(100, mins/60*100) + "%";
+}
+var TL = [
+  ["21:42:00","Crash detected by phone sensor (simulated impact)"],
+  ["21:42:15","No cancel in 15 s → alert confirmed & sent (<60s target)"],
+  ["21:42:40","Three-way dispatch: responder R-01 + ambulance A-07 + hospital pre-alert"],
+  ["21:46","First responder on scene — bleeding control, scene safety"],
+  ["21:56","Ambulance on scene — stabilise & load"],
+  ["22:12","Arrival at District Trauma Centre — team already waiting"],
+  ["22:25","Definitive care started — inside the golden hour (simulated)"]
+];
+function renderTimeline(doneCount, nowIdx){
+  document.getElementById("timeline").innerHTML = TL.map(function(t,i){
+    var cls = i < doneCount ? "done" : (i === nowIdx ? "now" : "");
+    return '<li class="'+cls+'"><strong>'+t[0]+'</strong> — '+t[1]+'</li>';
+  }).join("");
+}
+function unit(id, infoId, stateId, info, state, active){
+  document.getElementById(infoId).textContent = info;
+  document.getElementById(stateId).textContent = state;
+  document.getElementById(id).classList.toggle("active", !!active);
+}
+function resetSim(){
+  clearTimers();
+  sim = {phase:"idle", elapsedMin:0, countdown:15};
+  setClock(0); renderTimeline(0,-1); renderRole();
+  setStatus("Ready. Press “Run demo”.", "", "Targets (not claimed results): alert <60s · responder notified <2 min · hospital pre-alerted before arrival.");
+  unit("unitResponder","responderInfo","responderState","Nearest trained responder — waiting","Standby",false);
+  unit("unitAmbulance","ambulanceInfo","ambulanceState","Nearest available ambulance — waiting","Standby",false);
+  unit("unitHospital","hospitalInfo","hospitalState","Best capability match — waiting","Standby",false);
+  document.getElementById("cancelBtn").disabled = true;
+  document.getElementById("runBtn").disabled = false;
+  document.getElementById("triggerBtn").disabled = false;
+}
+function triggerCrash(auto){
+  clearTimers();
+  sim.phase = "countdown"; sim.countdown = 15; setClock(0);
+  renderTimeline(1,1); renderRole();
+  setStatus("⚠️ Crash detected — NH-16 km 214 ("+severityLabel()+")", "alert",
+    "15-second cancel window running (accelerated in demo). No response = automatic dispatch.");
+  document.getElementById("cancelBtn").disabled = false;
+  document.getElementById("runBtn").disabled = true;
+  document.getElementById("triggerBtn").disabled = true;
+  var tick = function(){
+    sim.countdown -= 1;
+    var pc = document.getElementById("phoneCount");
+    if(pc) pc.textContent = Math.max(0, sim.countdown);
+    setClock((15 - sim.countdown) / 60);
+    if(sim.countdown <= 0){ dispatch(); return; }
+    later(tick, 300);
+  };
+  later(tick, 300);
+}
+function dispatch(){
+  sim.phase = "dispatched";
+  document.getElementById("cancelBtn").disabled = true;
+  setClock(0.5); renderTimeline(3,3); renderRole();
+  setStatus("🚨 Alert confirmed — three-way dispatch sent", "warn",
+    "Responder, ambulance and hospital notified simultaneously, not one phone call at a time.");
+  unit("unitResponder","responderInfo","responderState","R-01 trained volunteer · 1.8 km · ETA 4 min","📲 Notified — en route",true);
+  unit("unitAmbulance","ambulanceInfo","ambulanceState","A-07 ALS ambulance · ETA 14 min","📲 Dispatched",true);
+  unit("unitHospital","hospitalInfo","hospitalState",BEST.h.name+" ("+BEST.h.level+") · match "+BEST.s.total.toFixed(1),"🏥 Pre-alerted — trauma bay preparing",true);
+  later(function(){ setClock(4); renderTimeline(4,4); renderRole();
+    unit("unitResponder","responderInfo","responderState","R-01 on scene — bleeding control, victim report sent","✅ On scene",true);
+    setStatus("🦺 First responder on scene (minute 4)", "ok", "Care starts before the ambulance arrives — that is the point of the grid.");
+  }, 2200);
+  later(function(){ setClock(14); renderTimeline(5,5); renderRole();
+    unit("unitAmbulance","ambulanceInfo","ambulanceState","A-07 on scene — stabilising, loading","✅ On scene",true);
+    setStatus("🚑 Ambulance on scene (minute 14)", "ok", "Hospital already knows severity, ETA and blood needs.");
+  }, 4400);
+  later(function(){ setClock(30); renderTimeline(6,6); renderRole();
+    unit("unitHospital","hospitalInfo","hospitalState",BEST.h.name+" — patient received, team waiting","✅ Received",true);
+    setStatus("🏥 Arrived at trauma centre (minute 30)", "ok", "No referral hop: the first hospital was the right hospital.");
+  }, 6600);
+  later(function(){ sim.phase = "done"; setClock(43); renderTimeline(7,-1); renderRole();
+    setStatus("✅ Definitive care at minute 43 — inside the golden hour (simulated)", "ok",
+      "Simulated outcome only. Real deployment must measure: alert time, responder time, % reaching care ≤60 min, false-alarm rate.");
+    document.getElementById("runBtn").disabled = false;
+    document.getElementById("triggerBtn").disabled = false;
+  }, 8800);
+}
+document.getElementById("runBtn").addEventListener("click", function(){ resetSim(); later(function(){ triggerCrash(true); }, 400); });
+document.getElementById("triggerBtn").addEventListener("click", function(){ triggerCrash(false); });
+document.getElementById("cancelBtn").addEventListener("click", function(){
+  clearTimers(); sim.phase = "cancelled";
+  document.getElementById("cancelBtn").disabled = true;
+  document.getElementById("runBtn").disabled = false;
+  document.getElementById("triggerBtn").disabled = false;
+  setStatus("👍 Cancelled by user — false alarm, no dispatch", "ok",
+    "The 15-second window protects against pocket drops and minor bumps becoming full dispatches.");
+  renderTimeline(1,-1); renderRole();
+});
+document.getElementById("resetBtn").addEventListener("click", resetSim);
+document.getElementById("severity").addEventListener("change", renderRole);
+resetSim();
+// Optional deep links for reviewers/video: ?autodemo=1 starts the simulation,
+// ?role=victim|responder|hospital|authority opens that role view.
+(function(){
+  var q = new URLSearchParams(location.search);
+  var r = q.get("role");
+  if(r){ var b = document.querySelector('[data-role="'+r+'"]'); if(b) b.click(); }
+  if(q.get("autodemo") === "1"){ document.getElementById("runBtn").click(); }
+})();
+</script>
+</body>
+</html>
